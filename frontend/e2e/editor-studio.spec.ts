@@ -150,7 +150,7 @@ async function setup(page: Page, failSave = false, filmstrip?: string, initial: 
     filmstrip ? r.fulfill({ body: filmstrip, contentType: "image/svg+xml" }) : r.fulfill({ status: 404 }),
   );
   await page.goto("/tasks/one/edit?clip=clip1");
-  await expect(page.getByLabel("Word 1", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Video preview", exact: true })).toBeVisible();
   await expect
     .poll(() =>
       page.locator("video").evaluate((v) => (v as HTMLVideoElement).readyState),
@@ -343,7 +343,9 @@ test("hook title is edited inline on its timed track with undo, redo and cancel"
 for (const width of [1440, 390]) test(`titles and captions edit in place as separate preview layers at ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 1100 });
   const documents = await setup(page);
+  if (width < 1024) await page.getByRole("button", { name: "Editor tools", exact: true }).click();
   await page.getByRole("textbox", { name: "Hook title", exact: true }).fill("Editable title");
+  if (width < 1024) await page.getByRole("button", { name: "Clip timeline", exact: true }).click();
   const lane = page.getByRole("group", { name: "Hook title", exact: true });
   await lane.getByRole("button").click();
   await lane.getByRole("textbox").press("Escape");
@@ -393,7 +395,9 @@ for (const width of [1440, 390]) test(`text layers drag and resize with one undo
   test.setTimeout(60_000); // two layers, multiple autosaves, undo and redo, then reload
   await page.setViewportSize({ width, height: 1100 });
   const documents = await setup(page);
+  if (width < 1024) await page.getByRole("button", { name: "Editor tools", exact: true }).click();
   await page.getByRole("textbox", { name: "Hook title", exact: true }).fill("Move this title");
+  if (width < 1024) await page.getByRole("button", { name: "Clip timeline", exact: true }).click();
   const titleTrack = page.getByRole("group", { name: "Hook title", exact: true });
   await titleTrack.getByRole("button").click();
   await titleTrack.getByRole("textbox").press("Escape");
@@ -455,6 +459,7 @@ for (const width of [1440, 390]) test(`text layers drag and resize with one undo
     await expect.poll(() => transform(saved(), layer)).not.toEqual(transform(resized, layer));
     const released = structuredClone(saved());
     await page.mouse.move(text.x, text.y, { steps: 3 });
+    if (width < 1024) await page.getByRole("button", { name: "Editor tools", exact: true }).click();
     await page.getByRole("tab", { name: "Audio", exact: true }).click();
     expect(saved()).toEqual(released);
     await page.getByRole("button", { name: "Undo", exact: true }).click();
@@ -730,7 +735,18 @@ test("preview, caption dragging and responsive layout", async ({
     path: info.outputPath("studio-desktop.png"),
     fullPage: true,
   });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 320, height: 720 });
+  const timeline = page.getByRole("region", { name: "Clip timeline" });
+  const tools = page.getByRole("region", { name: "Editor tools" });
+  await expect(timeline).toBeVisible();
+  await expect(tools).toBeHidden();
+  await expect(page.getByRole("slider", { name: "Playhead" })).toBeVisible();
+  await page.getByRole("button", { name: "Editor tools", exact: true }).click();
+  await expect(tools).toBeVisible();
+  await expect(timeline).toBeHidden();
+  await page.getByRole("button", { name: "Clip timeline", exact: true }).click();
+  await expect(timeline).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export", exact: true })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

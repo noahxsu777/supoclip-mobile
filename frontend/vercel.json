@@ -1,0 +1,5 @@
+{
+  "framework": "nextjs",
+  "installCommand": "corepack pnpm@10.27.0 install --frozen-lockfile",
+  "buildCommand": "corepack pnpm@10.27.0 run build"
+}

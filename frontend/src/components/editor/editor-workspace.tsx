@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
+  Clapperboard,
   ChevronDown,
   CloudOff,
   Download,
@@ -19,6 +20,7 @@ import {
   RefreshCw,
   Redo2,
   RotateCcw,
+  SlidersHorizontal,
   Undo2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -132,6 +134,7 @@ export function EditorWorkspace({
     [segmentIndex, setSegmentIndex] = useState(0),
     [time, setTime] = useState(0);
   // Paint timeline typing immediately without adding a history/save entry per key.
+  const [mobilePanel, setMobilePanel] = useState<"timeline" | "tools">("timeline");
   const [timelineTextDraft, setTimelineTextDraft] = useState<TextDraft>();
   const [seekRequest, setSeekRequest] = useState({ time: 0, nonce: 0 });
   const [exportOpen, setExportOpen] = useState(false),
@@ -188,9 +191,13 @@ export function EditorWorkspace({
   const openFxCue = useCallback((id: string) => {
     setSelectedCue(id);
     setTab("edits");
+    setMobilePanel("tools");
   }, []);
   const openInspectorTab = useCallback((id: string) => {
-    if (isInspectorTab(id)) setTab(id);
+    if (isInspectorTab(id)) {
+      setTab(id);
+      setMobilePanel("tools");
+    }
   }, []);
   const switchClip = async (id: string) => {
     if (id === clip.id) return;
@@ -383,19 +390,19 @@ export function EditorWorkspace({
     key === "space" ? t("keys.space") : key === "shift" ? t("keys.shift") : key === "mod" ? t("keys.mod") : key;
   return (
     // data-editor-studio hides the app's floating feedback button, which would cover the timeline.
-    <div data-editor-studio="" className="flex min-h-dvh flex-col bg-stone-100 lg:h-dvh lg:overflow-hidden dark:bg-stone-950">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 lg:h-14 lg:flex-nowrap lg:py-0">
-        <Button variant="ghost" size="icon" className="rounded-full" asChild>
+    <div data-editor-studio="" className="flex min-h-dvh min-w-0 flex-col bg-stone-100 pb-[env(safe-area-inset-bottom)] lg:h-dvh lg:overflow-hidden lg:pb-0 dark:bg-stone-950">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-2 pt-[max(0.25rem,env(safe-area-inset-top))] pb-1 sm:px-3 lg:h-14 lg:flex-nowrap lg:gap-x-3 lg:py-0">
+        <Button variant="ghost" size="icon" className="rounded-full max-lg:size-11" asChild>
           <Link href={`/tasks/${taskId}`} aria-label={t("editPage.back")}>
             <ArrowLeft />
           </Link>
         </Button>
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <h1 className="min-w-0 truncate text-sm font-semibold">{title}</h1>
-          <span aria-hidden className="text-muted-foreground">/</span>
+          <h1 className="min-w-0 truncate text-sm font-semibold max-lg:sr-only">{title}</h1>
+          <span aria-hidden className="hidden text-muted-foreground lg:inline">/</span>
           <Popover open={clipsOpen} onOpenChange={setClipsOpen}>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 rounded-full bg-background px-3 shadow-[0_1px_2px_rgb(0_0_0/0.05)] ring-1 ring-black/[0.06] hover:bg-background/80 dark:ring-white/10" aria-label={t("workspace.switchClip")}>
+              <Button variant="ghost" size="sm" className="h-11 min-w-0 max-w-full gap-1.5 rounded-full bg-background max-lg:shrink lg:h-8 px-3 shadow-[0_1px_2px_rgb(0_0_0/0.05)] ring-1 ring-black/[0.06] hover:bg-background/80 dark:ring-white/10" aria-label={t("workspace.switchClip")}>
                 <span
                   aria-hidden
                   className="h-5 w-3 shrink-0 rounded-[2px] bg-muted"
@@ -404,14 +411,14 @@ export function EditorWorkspace({
                     backgroundSize: "auto 100%",
                   }}
                 />
-                <span className="max-w-48 truncate">{clipPickerLabel(t, clip)}</span>
-                <span className="text-muted-foreground tabular-nums">
+                <span className="min-w-0 max-w-48 truncate">{clipPickerLabel(t, clip)}</span>
+                <span className="hidden text-muted-foreground tabular-nums sm:inline">
                   {t("workspace.clipOf", { count: clips.length })}
                 </span>
                 <ChevronDown className="opacity-60" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-80 p-0">
+            <PopoverContent align="start" className="w-80 max-w-[calc(100vw-1rem)] p-0">
               <div className="border-b px-3 py-2 text-xs font-semibold">
                 {t("workspace.clips")} <span className="font-normal text-muted-foreground">{clips.length}</span>
               </div>
@@ -487,7 +494,7 @@ export function EditorWorkspace({
           role="status"
           aria-live="polite"
           className={cn(
-            "flex items-center gap-1.5 text-xs text-muted-foreground",
+            "flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground",
             editor.error && "text-destructive",
           )}
         >
@@ -498,9 +505,9 @@ export function EditorWorkspace({
           ) : editor.error ? (
             <CloudOff className="size-3.5" />
           ) : null}
-          <span className="max-sm:sr-only">{editorStatus(t, editor.status)}</span>
+          <span className="max-lg:sr-only">{editorStatus(t, editor.status)}</span>
         </span>
-        <div className="flex items-center">
+        <div className="order-1 flex w-full items-center border-t border-black/5 lg:order-none lg:w-auto lg:border-0 dark:border-white/10">
           <ToolButton
             label={t("workspace.undo")}
             shortcut={[t("keys.mod"), "Z"]}
@@ -518,6 +525,7 @@ export function EditorWorkspace({
             <Redo2 />
           </ToolButton>
           <ToolButton
+            className="max-lg:hidden"
             label={t("workspace.shortcuts")}
             shortcut="?"
             onClick={() => setHelpOpen(true)}
@@ -526,7 +534,7 @@ export function EditorWorkspace({
           </ToolButton>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={t("workspace.more")}>
+              <Button variant="ghost" size="icon" className="max-lg:size-11" aria-label={t("workspace.more")}>
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
@@ -558,12 +566,20 @@ export function EditorWorkspace({
                 <HardDrive />
                 {t("recovery.browserBackups")}
               </DropdownMenuItem>
+              <DropdownMenuItem className="lg:hidden" onSelect={() => setHelpOpen(true)}>
+                <Keyboard />
+                {t("workspace.shortcuts")}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("workspace.draftNote")}</p>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button className="ml-auto h-11 rounded-full px-4 lg:hidden" disabled={!doc} onClick={() => setExportOpen(true)}>
+            <Download />
+            {t("workspace.export")}
+          </Button>
         </div>
-        <Button className="rounded-full px-4" disabled={!doc} onClick={() => setExportOpen(true)}>
+        <Button className="hidden rounded-full px-4 lg:inline-flex" disabled={!doc} onClick={() => setExportOpen(true)}>
           <Download />
           {t("workspace.export")}
         </Button>
@@ -648,7 +664,7 @@ export function EditorWorkspace({
           )}
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-2 px-2 lg:min-h-0 lg:flex-row">
+      <div className="grid min-w-0 flex-1 content-start gap-2 px-2 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)_auto] lg:content-stretch xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
         {doc && asset?.status === "ready" ? (
           <>
             <main className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
@@ -681,7 +697,17 @@ export function EditorWorkspace({
                 }
               />
             </main>
-            <div className="shrink-0 lg:w-[320px] xl:w-[360px] 2xl:w-[400px]">
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-background p-1 ring-1 ring-black/[0.06] lg:hidden dark:ring-white/10" role="group" aria-label={t("inspector.tools")}>
+              <Button type="button" variant={mobilePanel === "timeline" ? "secondary" : "ghost"} className="h-11 min-w-0" aria-pressed={mobilePanel === "timeline"} aria-controls="studio-timeline-panel" onClick={() => setMobilePanel("timeline")}>
+                <Clapperboard />
+                <span className="truncate">{t("timeline.region")}</span>
+              </Button>
+              <Button type="button" variant={mobilePanel === "tools" ? "secondary" : "ghost"} className="h-11 min-w-0" aria-pressed={mobilePanel === "tools"} aria-controls="studio-inspector-panel" onClick={() => setMobilePanel("tools")}>
+                <SlidersHorizontal />
+                <span className="truncate">{t("inspector.tools")}</span>
+              </Button>
+            </div>
+            <div id="studio-inspector-panel" className={cn("min-w-0 lg:min-h-0", mobilePanel !== "tools" && "max-lg:hidden")}>
               <Inspector
                 doc={doc}
                 asset={asset}
@@ -702,7 +728,7 @@ export function EditorWorkspace({
             </div>
           </>
         ) : (
-          <Panel className="flex min-h-[420px] flex-1 flex-col items-center justify-center p-8 text-center">
+          <Panel className="flex min-h-[320px] flex-1 flex-col items-center justify-center p-8 text-center lg:col-span-2 lg:min-h-[420px]">
             <div className="mb-5 flex size-14 items-center justify-center rounded-full bg-muted">
               {editor.error ? (
                 <AlertCircle className="size-6 text-destructive" />
@@ -725,11 +751,11 @@ export function EditorWorkspace({
             )}
           </Panel>
         )}
-      </div>
       {doc && asset?.status === "ready" && (
         // Grows by the FX and music lanes (plus their 4 px gaps) when the draft has them.
         <div
-          className="shrink-0 p-2 lg:h-[var(--studio-timeline-height)]"
+          id="studio-timeline-panel"
+          className={cn("min-w-0 pb-2 lg:col-span-2 lg:h-[var(--studio-timeline-height)]", mobilePanel !== "timeline" && "max-lg:hidden")}
           style={
             {
               "--studio-timeline-height": `${
@@ -755,13 +781,17 @@ export function EditorWorkspace({
             brollId={brollId}
             selectBroll={selectBroll}
             seekBroll={seekSource}
-            addBroll={() => setTab("broll")}
+            addBroll={() => {
+              setTab("broll");
+              setMobilePanel("tools");
+            }}
             fxCueId={fxCueId}
             selectFxCue={selectFxCue}
             openFxCue={openFxCue}
           />
         </div>
       )}
+      </div>
       {doc && asset && (
         <ExportPanel
           open={exportOpen}

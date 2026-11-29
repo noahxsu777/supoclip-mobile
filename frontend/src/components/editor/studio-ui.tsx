@@ -168,6 +168,7 @@ export function ToolButton({
   label,
   shortcut,
   children,
+  className,
   ...props
 }: ComponentProps<typeof Button> & {
   label: string;
@@ -176,7 +177,7 @@ export function ToolButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button aria-label={label} size="icon" variant="ghost" {...props}>
+        <Button aria-label={label} size="icon" variant="ghost" className={cn("pointer-coarse:min-h-11 pointer-coarse:min-w-11", className)} {...props}>
           {children}
         </Button>
       </TooltipTrigger>

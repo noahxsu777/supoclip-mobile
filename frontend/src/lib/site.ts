@@ -35,8 +35,9 @@ export function appStoreRedeemUrl(code: string) {
 }
 
 export function getSiteUrl() {
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
   try {
-    return new URL(process.env.NEXT_PUBLIC_APP_URL || DEFAULT_SITE_URL).origin;
+    return new URL(process.env.NEXT_PUBLIC_APP_URL || (vercelHost ? `https://${vercelHost}` : DEFAULT_SITE_URL)).origin;
   } catch {
     return DEFAULT_SITE_URL;
   }

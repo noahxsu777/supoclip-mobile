@@ -1316,8 +1316,8 @@ export default function HomeApp({ agentLink, agentLocked, preview }: {
 
             <div className="flex items-center gap-1 px-3 pb-3 sm:px-4">
               {!file && (
-                <Chip onClick={() => fileInputRef.current?.click()} disabled={controlsDisabled} aria-label={t("uploadFile")} aria-describedby="source-limits">
-                  <Paperclip className="size-3.5" /><span className="hidden sm:inline">{t("upload")}</span>
+                <Chip onClick={() => fileInputRef.current?.click()} disabled={controlsDisabled} aria-label={t("uploadFile")} aria-describedby="source-limits" className="min-h-11 sm:min-h-0">
+                  <Paperclip className="size-3.5" /><span>{t("upload")}</span>
                 </Chip>
               )}
 

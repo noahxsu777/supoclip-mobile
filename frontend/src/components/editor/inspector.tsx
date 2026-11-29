@@ -204,11 +204,11 @@ export function Inspector({
         className="gap-0 lg:min-h-0 lg:flex-1"
       >
         <div className="p-2">
-          <TabsList className={cn("grid w-full rounded-xl bg-stone-100 p-1 group-data-[orientation=horizontal]/tabs:h-auto dark:bg-stone-900", tabs.length === 6 ? "grid-cols-6" : "grid-cols-5")}>
+          <TabsList className={cn("grid w-full grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1 group-data-[orientation=horizontal]/tabs:h-auto dark:bg-stone-900", tabs.length === 6 ? "sm:grid-cols-6" : "sm:grid-cols-5")}>
             {tabs.map(([id, Icon]) => {
               const trigger = {
                 value: id,
-                className: "h-auto min-w-0 flex-col gap-1 rounded-lg px-0.5 py-1.5 text-[11px] text-muted-foreground data-[state=active]:text-foreground data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08)]",
+                className: "h-auto min-h-11 min-w-0 flex-col gap-1 rounded-lg px-0.5 py-1.5 text-xs sm:text-[11px] text-muted-foreground data-[state=active]:text-foreground data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08)]",
                 children: <><Icon />{t(`tabs.${id}`)}</>,
               };
               // The studio tour opens the Edits tab and points at its trigger.

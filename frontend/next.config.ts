@@ -21,6 +21,15 @@ const posthogRewrites = isPostHogEnabled
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   output: 'standalone',
+  ...(process.env.VERCEL ? {
+    env: {
+      NEXT_PUBLIC_CLIP_MOBILE_FORK: process.env.NEXT_PUBLIC_CLIP_MOBILE_FORK ?? "true",
+      NEXT_PUBLIC_SELF_HOST: process.env.NEXT_PUBLIC_SELF_HOST ?? "true",
+    },
+    outputFileTracingIncludes: {
+      "/changelog": ["./CHANGELOG.md", "../CHANGELOG.md"],
+    },
+  } : {}),
   // Keep canonical tags in the initial <head>, including for Googlebot.
   htmlLimitedBots: /.*/,
   // PostHog's API paths end in a slash (e.g. /e/); don't redirect them.

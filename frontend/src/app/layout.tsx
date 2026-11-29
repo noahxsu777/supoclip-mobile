@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Geist, Geist_Mono, Syne } from "next/font/google";
@@ -13,7 +13,10 @@ import { PostHogIdentity } from "@/components/posthog-identity";
 import { ThemeProvider } from "@/components/theme-provider";
 import { QueryProvider } from "@/components/query-provider";
 import { intlLocale } from "@/i18n/config";
+import { isClipMobileConfigured, isClipMobileFork } from "@/lib/fork-config";
 import { APP_STORE_ID, COMPANY_NAME, getSiteUrl } from "@/lib/site";
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,6 +42,14 @@ const isDataFastEnabled = Boolean(dataFastWebsiteId && dataFastDomain);
 const tillyWebsiteId = process.env.NEXT_PUBLIC_TILLY_WEBSITE_ID;
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (isClipMobileFork) {
+    return {
+      title: { default: "Clip Mobile", template: "%s · Clip Mobile" },
+      metadataBase: new URL(getSiteUrl()),
+      applicationName: "Clip Mobile",
+      robots: { index: false, follow: true },
+    };
+  }
   const t = await getTranslations("metadata");
 
   return {
@@ -141,7 +152,7 @@ export default async function RootLayout({
               <DataFastIdentity />
               <PostHogIdentity />
               <AttributionTracker />
-              <FeedbackButton />
+              {(!isClipMobileFork || isClipMobileConfigured()) && <FeedbackButton />}
               <Toaster />
             </TooltipProvider>
           </NextIntlClientProvider>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -108,7 +108,7 @@ function SignedInHome() {
   }
 }
 
-export function HomeRouter() {
+export function HomeRouter({ anonymous }: { anonymous?: ReactNode } = {}) {
   const { data: session, isPending } = useSession();
 
   if (!isLandingOnlyModeEnabled && !isPending && session?.user) {
@@ -119,5 +119,5 @@ export function HomeRouter() {
     );
   }
 
-  return <LandingPage />;
+  return anonymous ?? <LandingPage />;
 }

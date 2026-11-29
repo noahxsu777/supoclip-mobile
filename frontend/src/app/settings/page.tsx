@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { ForkCredits } from "@/components/fork-welcome";
+import { isClipMobileFork } from "@/lib/fork-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,6 +92,7 @@ function injectFontFaces(fonts: FontOption[]) {
 }
 
 export default function SettingsPage() {
+  const spanish = useLocale().startsWith("es");
   const [fontFamily, setFontFamily] = useState("TikTokSans-Regular");
   const [fontSize, setFontSize] = useState(24);
   const [fontColor, setFontColor] = useState("#FFFFFF");
@@ -740,6 +743,7 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+      {isClipMobileFork && <footer className="mt-8 border-t pt-5"><ForkCredits spanish={spanish} /></footer>}
     </main>
   );
 }

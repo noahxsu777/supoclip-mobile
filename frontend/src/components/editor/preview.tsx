@@ -530,7 +530,7 @@ export function Preview({
     >
       <div
         ref={stageRef}
-        className="relative flex h-[clamp(360px,calc(100dvh-560px),560px)] items-center justify-center px-6 pt-10 pb-3 max-md:h-[440px] lg:h-auto lg:min-h-0 lg:flex-1"
+        className="relative flex h-[clamp(360px,calc(100dvh-560px),560px)] items-center justify-center px-6 pt-10 pb-3 max-md:h-[clamp(232px,41dvh,390px)] max-md:px-3 lg:h-auto lg:min-h-0 lg:flex-1"
       >
         <div className="absolute inset-x-3 top-2.5 flex items-center justify-between gap-3">
           <span className="pl-1 text-xs text-muted-foreground tabular-nums">
@@ -547,7 +547,7 @@ export function Preview({
                 pressed={guides}
                 onPressedChange={setGuides}
                 aria-label={t("preview.safeArea")}
-                className="h-7 rounded-full px-2.5 text-xs text-muted-foreground data-[state=on]:text-foreground"
+                className="h-7 rounded-full px-2.5 max-md:min-w-10 text-xs text-muted-foreground data-[state=on]:text-foreground"
               >
                 <Scan />
                 <span className="hidden sm:inline">{t("preview.safeArea")}</span>
@@ -744,7 +744,7 @@ export function Preview({
           </p>
         )}
       </div>
-      <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 pb-2 sm:px-4">
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 px-2 pb-2 sm:gap-2 sm:px-4">
         <div className="flex items-center gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -766,7 +766,7 @@ export function Preview({
             <SelectTrigger
               size="sm"
               aria-label={t("preview.speed")}
-              className="h-8 w-[4.5rem] rounded-full border-transparent shadow-none hover:bg-accent tabular-nums"
+              className="h-8 w-auto rounded-full border-transparent px-1.5 shadow-none hover:bg-accent tabular-nums sm:w-[4.5rem] sm:px-3"
             >
               <SelectValue />
             </SelectTrigger>

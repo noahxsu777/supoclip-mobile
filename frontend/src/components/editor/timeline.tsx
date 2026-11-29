@@ -310,7 +310,7 @@ export function Timeline({
             {t(`timeline.${edge}`)}
             <Input
               id={`studio-${edge}`}
-              className="h-7 w-[4.5rem] rounded-md border-0 bg-stone-100 px-2 font-mono text-xs shadow-none [appearance:textfield] tabular-nums focus-visible:ring-2 dark:bg-stone-900 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="h-9 w-[4.5rem] max-lg:!text-base lg:h-7 rounded-md border-0 bg-stone-100 px-2 font-mono text-xs shadow-none [appearance:textfield] tabular-nums focus-visible:ring-2 dark:bg-stone-900 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               aria-label={t(edge === "in" ? "timeline.inPoint" : "timeline.outPoint")}
               type="number"
               min={edge === "in" ? 0 : active.start + MIN_SEGMENT}
@@ -437,9 +437,9 @@ export function Timeline({
           )}
           {doc.fx?.music && header(<Music className="size-4" />, t("fxTimeline.musicLane"), TRACK.music)}
         </div>
-        <div ref={scroller} className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
+        <div ref={scroller} className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain">
           <div ref={lanes} className="relative space-y-1" style={{ width: `${zoom * 100}%` }}>
-            <div className="relative h-7 cursor-ew-resize select-none" {...scrubbing}>
+            <div className="relative h-7 cursor-ew-resize touch-pan-y select-none" {...scrubbing}>
               {ticks.map((tick) => (
                 <span
                   key={tick}
@@ -498,7 +498,7 @@ export function Timeline({
                         key={edge}
                         aria-hidden
                         className={cn(
-                          "group/handle absolute inset-y-0 z-10 flex w-2.5 cursor-ew-resize items-center justify-center opacity-0 transition-opacity hover:opacity-100",
+                          "group/handle absolute inset-y-0 z-10 flex w-2.5 cursor-ew-resize touch-none items-center justify-center opacity-0 pointer-coarse:w-5 transition-opacity hover:opacity-100",
                           edge === "start" ? "left-0 rounded-l-lg" : "right-0 rounded-r-lg",
                           "bg-foreground",
                           selected && "opacity-100",
@@ -605,7 +605,7 @@ export function Timeline({
       </label>
       <input
         id="studio-playhead"
-        className="sr-only focus:not-sr-only"
+        className="mx-3 mb-2 min-h-9 w-[calc(100%-1.5rem)] accent-foreground lg:sr-only lg:focus:not-sr-only"
         type="range"
         min={0}
         max={total}

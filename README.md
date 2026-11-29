@@ -1,3 +1,28 @@
+# Clip Mobile
+
+Clip Mobile is a noncommercial, modified version of SupoClip with a touch-friendly web editor. It keeps the vertical preview above the timeline and editing tools on phones, with larger trim handles, a direct seek slider, and visible upload and export actions.
+
+Based on SupoClip. [Original repository](https://github.com/FujiwaraChoki/supoclip) · [Official website](https://www.supoclip.com/)
+
+## Deploy the web app to Vercel
+
+Import the repository as a Next.js project, select `frontend` as its Root Directory, and enable **Include source files outside of the Root Directory** so the build can read the root changelog. Choose Node.js 22 or 24. Keep the install and build commands from `frontend/vercel.json`. An unconfigured deployment opens the example preview.
+
+For a working clip generator, run the upstream backend and worker with [Docker Compose](#quick-start), PostgreSQL, and Redis on a server. Keep the service on HTTPS if you expose it to Vercel. Point the frontend and backend at the same PostgreSQL database and apply the repository migrations. Set the backend to `SELF_HOST=true` along with a transcription provider and a compatible `LLM`, as described in [configuration](docs/configuration.md).
+
+| Vercel variable | Value |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string shared with the backend |
+| `BACKEND_INTERNAL_URL` | HTTPS origin Vercel uses to reach the FastAPI backend |
+| `NEXT_PUBLIC_API_URL` | Browser-reachable HTTPS origin of the same backend |
+| `BACKEND_AUTH_SECRET` | The same signing secret on Vercel and the backend |
+| `BETTER_AUTH_SECRET` | A random secret for web sessions |
+| `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` | Production URL of the Vercel frontend |
+
+Add the Vercel origin to backend `CORS_ORIGINS`. Use the existing S3-compatible storage configuration with bucket CORS for browser-direct uploads, or use a signed direct upload to the backend. Either path keeps video uploads out of the Vercel Function request body. For a personal instance, set `DISABLE_SIGN_UP=true` once the owner account has been created and redeploy. See [the license](LICENSE) for permitted uses.
+
+---
+
 <p align="center">
   <a href="https://www.supoclip.com">
     <img src="assets/banner.jpg" alt="SupoClip dashboard with video input, caption controls, and recent clips" width="100%" />

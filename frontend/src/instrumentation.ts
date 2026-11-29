@@ -5,7 +5,7 @@ function firstHeader(value: string | string[] | undefined) {
 }
 
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.NEXT_RUNTIME !== "nodejs" || !process.env.DATABASE_URL) return;
   const { warnIfSchemaOutOfDate } = await import("@/server/schema-check");
   // Not awaited: the check must never delay startup.
   void warnIfSchemaOutOfDate();

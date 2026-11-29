@@ -1,9 +1,11 @@
+import { randomBytes } from "node:crypto";
 import { BASE_ERROR_CODES, betterAuth } from "better-auth";
 import { APIError, createEmailVerificationToken } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "@/lib/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { getAuthTrustedOrigins } from "@/lib/auth-origins";
+import { isClipMobileFork } from "@/lib/fork-config";
 import { prepareAccountDeletion } from "@/server/account-deletion";
 import { fetchBackend } from "@/server/backend-api";
 
@@ -54,7 +56,13 @@ const trustedOrigins = getAuthTrustedOrigins({
   NEXT_PUBLIC_SELF_HOST: process.env.NEXT_PUBLIC_SELF_HOST,
 });
 
+const previewSecret = isClipMobileFork && !process.env.BETTER_AUTH_SECRET?.trim()
+  ? randomBytes(32).toString("hex")
+  : undefined;
+
 export const auth = betterAuth({
+  // Preview middleware blocks sign-in until the real persistent secret is configured.
+  ...(previewSecret ? { secret: previewSecret } : {}),
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
