@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { Announcements } from "@/components/announcements";
+import { ForkCredits } from "@/components/fork-credits";
 import { BillingIntervalToggle, ComingSoonTag, useBillingPlanText } from "@/components/billing/upgrade-prompt";
 import { FaqSection } from "@/components/landing/faq-section";
 import { DynamicEditsSection } from "@/components/landing/dynamic-edits-section";
@@ -231,7 +232,7 @@ function PrimaryCta({ authEnabled, label, hostedLabel, className }: {
   );
 }
 
-export default function LandingPage() {
+export default function LandingPage({ installation }: { installation?: "ready" | "pending" } = {}) {
   const locale = useLocale();
   const t = useTranslations("marketing");
   const tCommon = useTranslations("common");
@@ -253,7 +254,16 @@ export default function LandingPage() {
   const plans = getPlans(t, tCommon, billingInterval, planText, sale);
   const [scrolled, setScrolled] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const authEnabled = !isLandingOnlyModeEnabled;
+  const fork = installation !== undefined;
+  const spanish = locale.startsWith("es");
+  const needsProcessing = installation === "pending";
+  const authEnabled = !isLandingOnlyModeEnabled && !needsProcessing;
+  const showPublishing = !fork || socialPublishingStage() !== "off";
+  const examplesLabel = spanish ? "Ver ejemplos" : "View examples";
+  const navLinks = NAV_LINKS.filter(({ href }) =>
+    (!fork || (href !== "#pricing" && href !== "/affiliate")) &&
+    (showPublishing || href !== "#publish"),
+  );
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -264,10 +274,10 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {authEnabled && <CreatorOfferBanner />}
+      {authEnabled && !fork && <CreatorOfferBanner />}
 
       {/* ─── NAV ─── */}
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <nav
           className={cn(
             "mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border pl-4 pr-2 transition-all duration-300",
@@ -282,7 +292,7 @@ export default function LandingPage() {
           </Link>
 
           <div className="hidden items-center gap-1 xl:flex">
-            {NAV_LINKS.map(({ href, key }) => {
+            {navLinks.map(({ href, key }) => {
               const className =
                 "whitespace-nowrap rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
               return href.startsWith("#") ? (
@@ -303,6 +313,10 @@ export default function LandingPage() {
                   <Link href="/sign-up">{t("nav.getStarted")}</Link>
                 </Button>
               </>
+            ) : needsProcessing ? (
+              <Button asChild variant="outline" size="sm" className="rounded-full px-4">
+                <a href="#processing-setup">{spanish ? "Estado del procesamiento" : "Processing status"}</a>
+              </Button>
             ) : (
               <Button asChild size="sm" className="rounded-full px-4">
                 <a href={HOSTED_APP_URL} target="_blank" rel="noopener noreferrer">
@@ -317,7 +331,7 @@ export default function LandingPage() {
             variant="ghost"
             size="icon"
             onClick={() => setMobileNavOpen((open) => !open)}
-            className="rounded-full xl:hidden"
+            className="size-11 rounded-full xl:hidden"
             aria-label={t("nav.toggleMenu")}
             aria-expanded={mobileNavOpen}
           >
@@ -327,7 +341,7 @@ export default function LandingPage() {
 
         {mobileNavOpen && (
           <div className="animate-rise mx-auto mt-2 max-w-6xl rounded-3xl border bg-background/95 p-3 shadow-lg backdrop-blur-xl xl:hidden">
-            {NAV_LINKS.map(({ href, key }) => {
+            {navLinks.map(({ href, key }) => {
               const className =
                 "block rounded-2xl px-4 py-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
               return href.startsWith("#") ? (
@@ -346,6 +360,10 @@ export default function LandingPage() {
                     <Link href="/sign-up" onClick={() => setMobileNavOpen(false)}>{t("nav.getStarted")}</Link>
                   </Button>
                 </>
+              ) : needsProcessing ? (
+                <Button asChild variant="outline" className="col-span-2 h-11 rounded-full">
+                  <a href="#processing-setup" onClick={() => setMobileNavOpen(false)}>{spanish ? "Estado del procesamiento" : "Processing status"}</a>
+                </Button>
               ) : (
                 <Button asChild className="col-span-2 rounded-full">
                   <a href={HOSTED_APP_URL} target="_blank" rel="noopener noreferrer">
@@ -368,13 +386,15 @@ export default function LandingPage() {
 
         <div className="relative mx-auto max-w-6xl px-6">
           <div className="mx-auto max-w-4xl text-center">
-            <div
-              className="mb-8 flex flex-wrap items-center justify-center gap-2"
-              style={{ animation: "landing-fade-in-up 0.7s ease-out both" }}
-            >
-              <SalePill />
-              <Announcements landing />
-            </div>
+            {!fork && (
+              <div
+                className="mb-8 flex flex-wrap items-center justify-center gap-2"
+                style={{ animation: "landing-fade-in-up 0.7s ease-out both" }}
+              >
+                <SalePill />
+                <Announcements landing />
+              </div>
+            )}
 
             <div style={{ animation: "landing-fade-in-up 0.7s ease-out 0.04s both" }}>
               <SourceStickers className="mb-8" />
@@ -400,7 +420,18 @@ export default function LandingPage() {
               className="mt-9 flex flex-wrap items-center justify-center gap-3"
               style={{ animation: "landing-fade-in-up 0.7s ease-out 0.24s both" }}
             >
-              <PrimaryCta authEnabled={authEnabled} label={t("hero.startClipping")} hostedLabel={t("hero.useHosted")} />
+              {needsProcessing ? (
+                <Button size="lg" className="h-12 rounded-full px-7 text-sm" disabled aria-describedby="processing-setup">
+                  {t("hero.startClipping")}
+                </Button>
+              ) : (
+                <PrimaryCta authEnabled={authEnabled} label={t("hero.startClipping")} hostedLabel={t("hero.useHosted")} />
+              )}
+              {fork && (
+                <Button asChild variant="outline" size="lg" className="h-12 rounded-full bg-background px-7 text-sm">
+                  <Link href="/examples">{examplesLabel}</Link>
+                </Button>
+              )}
               <Button asChild variant="outline" size="lg" className="h-12 rounded-full bg-background px-7 text-sm">
                 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                   <Github className="size-4" />
@@ -408,12 +439,19 @@ export default function LandingPage() {
                 </a>
               </Button>
             </div>
-            <p
-              className="mt-4 text-xs text-muted-foreground"
-              style={{ animation: "landing-fade-in-up 0.7s ease-out 0.3s both" }}
-            >
-              {t("hero.badge")}
-            </p>
+            {needsProcessing ? (
+              <div id="processing-setup" className="mx-auto mt-5 flex max-w-lg scroll-mt-24 items-start gap-3 rounded-xl border bg-muted/45 px-4 py-3 text-left text-sm text-muted-foreground">
+                <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <p>
+                  {spanish ? "La generación de clips se activa al conectar el servidor de SupoClip." : "Connect the SupoClip processing server to generate clips."}{" "}
+                  <Link href={SELF_HOSTING_GUIDE_HREF} className="font-medium text-foreground underline underline-offset-4">
+                    {spanish ? "Ver configuración" : "See setup"}
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <p className="mt-4 text-xs text-muted-foreground">{t("hero.badge")}</p>
+            )}
           </div>
 
           <div className="mt-16 md:mt-20" style={{ animation: "landing-fade-in-up 0.9s ease-out 0.35s both" }}>
@@ -435,8 +473,8 @@ export default function LandingPage() {
                 {t("hero.sources.upload")}
               </span>
             </div>
-            <span className="hidden h-5 w-px bg-border lg:block" />
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            {showPublishing && <span className="hidden h-5 w-px bg-border lg:block" />}
+            {showPublishing && <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <span>{t("hero.publishTo")}</span>
               {(["youtube", "tiktok"] as const).map((provider) => (
                 <span key={provider} className="flex items-center gap-1.5 text-foreground/80">
@@ -449,14 +487,12 @@ export default function LandingPage() {
                 {t("publish.platforms.instagramShort")}
                 <ComingSoonTag />
               </span>
-            </div>
+            </div>}
           </Reveal>
         </div>
       </section>
 
-      {/* ─── SALE (only while one runs) ─── */}
-      <SaleBand />
-      <SaleNote />
+      {!fork && <><SaleBand /><SaleNote /></>}
 
       {/* ─── HOW IT WORKS ─── */}
       <section id="how-it-works" className="scroll-mt-24 border-y bg-canvas py-24 md:py-32">
@@ -474,10 +510,10 @@ export default function LandingPage() {
 
       <EditorSection />
 
-      <PublishSection />
+      {showPublishing && <PublishSection />}
 
       {/* ─── PRICING ─── */}
-      <section id="pricing" className="scroll-mt-24 py-24 md:py-32">
+      {!fork && <section id="pricing" className="scroll-mt-24 py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6">
           <SectionHeading
             eyebrow={t("nav.pricing")}
@@ -734,7 +770,7 @@ export default function LandingPage() {
             </p>
           </Reveal>
         </div>
-      </section>
+      </section>}
 
       <FaqSection />
 
@@ -876,7 +912,7 @@ export default function LandingPage() {
       </section>
 
       {/* ─── FINAL CTA ─── */}
-      <section className="px-3 pb-24 md:pb-32">
+      {!fork && <section className="px-3 pb-24 md:pb-32">
         <Reveal>
           <div className="dark relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-background px-6 py-20 text-center text-foreground md:py-28">
             <div
@@ -907,9 +943,18 @@ export default function LandingPage() {
             </div>
           </div>
         </Reveal>
-      </section>
+      </section>}
 
-      <SiteFooter />
+      {fork ? (
+        <footer className="border-t px-6 py-8">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+            <ForkCredits spanish={spanish} />
+            <Link href="/changelog" className="text-sm underline underline-offset-4">
+              {spanish ? "Historial de cambios" : "Changelog"}
+            </Link>
+          </div>
+        </footer>
+      ) : <SiteFooter />}
     </div>
   );
 }

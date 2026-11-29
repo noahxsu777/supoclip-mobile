@@ -44,9 +44,9 @@ const tillyWebsiteId = process.env.NEXT_PUBLIC_TILLY_WEBSITE_ID;
 export async function generateMetadata(): Promise<Metadata> {
   if (isClipMobileFork) {
     return {
-      title: { default: "Clip Mobile", template: "%s · Clip Mobile" },
+      title: { default: "SupoClip Mobile", template: "%s · SupoClip Mobile" },
       metadataBase: new URL(getSiteUrl()),
-      applicationName: "Clip Mobile",
+      applicationName: "SupoClip Mobile",
       robots: { index: false, follow: true },
     };
   }

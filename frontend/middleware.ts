@@ -3,16 +3,18 @@ import type { NextRequest } from "next/server";
 import { isClipMobileConfigured, isClipMobileFork } from "./src/lib/fork-config";
 
 const PUBLIC_FILE = /\.(.*)$/;
+const PUBLIC_FORK_PAGES = new Set(["/", "/demo", "/examples", "/faq", "/blog", "/changelog", "/status", "/privacy", "/terms"]);
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isClipMobileFork && !isClipMobileConfigured()) {
     if (pathname === "/api/auth/get-session") return NextResponse.json(null);
+    if (pathname === "/api/examples") return NextResponse.next();
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Processing backend setup is required." }, { status: 503 });
     }
     if (
-      pathname !== "/" && pathname !== "/demo" && pathname !== "/changelog" &&
+      !PUBLIC_FORK_PAGES.has(pathname) && !pathname.startsWith("/blog/") &&
       !pathname.startsWith("/_next/") && !PUBLIC_FILE.test(pathname)
     ) {
       return NextResponse.redirect(new URL("/", request.url));

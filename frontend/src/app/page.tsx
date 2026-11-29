@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { ForkWelcome } from "@/components/fork-welcome";
+import LandingPage from "@/components/landing-page";
 import { isClipMobileConfigured, isClipMobileFork } from "@/lib/fork-config";
 import { HomeRouter } from "@/components/home-router";
 import { getLandingFaqs } from "@/lib/landing-faq";
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (isClipMobileFork) {
     const spanish = (await getLocale()).startsWith("es");
     return {
-      title: { absolute: "Clip Mobile" },
+      title: { absolute: "SupoClip Mobile" },
       description: spanish ? "Genera y edita clips verticales desde el celular." : "Generate and edit vertical clips on your phone.",
       robots: { index: false, follow: true },
     };
@@ -53,9 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   if (isClipMobileFork) {
-    const ready = isClipMobileConfigured();
-    const spanish = (await getLocale()).startsWith("es");
-    return ready ? <HomeRouter anonymous={<ForkWelcome spanish={spanish} ready />} /> : <ForkWelcome spanish={spanish} ready={false} />;
+    return isClipMobileConfigured()
+      ? <HomeRouter anonymous={<LandingPage installation="ready" />} />
+      : <LandingPage installation="pending" />;
   }
   const t = await getTranslations("marketing");
   const structuredData = [

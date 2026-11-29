@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { ForkCredits } from "@/components/fork-welcome";
+import { ForkCredits } from "@/components/fork-credits";
 import { isClipMobileFork } from "@/lib/fork-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

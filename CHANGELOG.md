@@ -6,7 +6,8 @@ Add a line here when a pull request changes something a user can see. Use **New*
 
 ## 2026-11-29
 
-- **Improved:** Clip Mobile keeps the preview, touch-friendly timeline, and editing tools close together on phones. The upload action is labeled and export stays accessible in the studio toolbar. ([Editor guide](https://github.com/FujiwaraChoki/supoclip/blob/main/docs/app-guide.md))
+- **Fixed:** The mobile deployment opens the SupoClip home page with its original navigation, editor overview, and a clear processing setup status. ([Setup guide](https://github.com/FujiwaraChoki/supoclip/blob/main/docs/configuration.md))
+- **Improved:** SupoClip Mobile keeps the preview, touch-friendly timeline, and editing tools close together on phones. The upload action is labeled and export stays accessible in the studio toolbar. ([Editor guide](https://github.com/FujiwaraChoki/supoclip/blob/main/docs/app-guide.md))
 
 ## 2026-11-28
 

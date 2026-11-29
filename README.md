@@ -1,12 +1,12 @@
-# Clip Mobile
+# SupoClip Mobile
 
-Clip Mobile is a noncommercial, modified version of SupoClip with a touch-friendly web editor. It keeps the vertical preview above the timeline and editing tools on phones, with larger trim handles, a direct seek slider, and visible upload and export actions.
+SupoClip Mobile is a noncommercial, modified version of SupoClip with a touch-friendly web editor. It keeps the vertical preview above the timeline and editing tools on phones, with larger trim handles, a direct seek slider, and visible upload and export actions.
 
 Based on SupoClip. [Original repository](https://github.com/FujiwaraChoki/supoclip) · [Official website](https://www.supoclip.com/)
 
 ## Deploy the web app to Vercel
 
-Import the repository as a Next.js project, select `frontend` as its Root Directory, and enable **Include source files outside of the Root Directory** so the build can read the root changelog. Choose Node.js 22 or 24. Keep the install and build commands from `frontend/vercel.json`. An unconfigured deployment opens the example preview.
+Import the repository as a Next.js project, select `frontend` as its Root Directory, and enable **Include source files outside of the Root Directory** so the build can read the root changelog. Choose Node.js 22 or 24. Keep the install and build commands from `frontend/vercel.json`. The deployment opens the SupoClip home page. Its clip creation button becomes active when the processing server is configured.
 
 For a working clip generator, run the upstream backend and worker with [Docker Compose](#quick-start), PostgreSQL, and Redis on a server. Keep the service on HTTPS if you expose it to Vercel. Point the frontend and backend at the same PostgreSQL database and apply the repository migrations. Set the backend to `SELF_HOST=true` along with a transcription provider and a compatible `LLM`, as described in [configuration](docs/configuration.md).
 
