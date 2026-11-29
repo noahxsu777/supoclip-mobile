@@ -387,6 +387,9 @@ async def _load_task_source_metadata(task_id: str, db: AsyncSession | None = Non
         host=runtime_config.redis_host,
         port=runtime_config.redis_port,
         password=runtime_config.redis_password,
+        username=runtime_config.redis_username,
+        ssl=runtime_config.redis_ssl,
+        ssl_check_hostname=runtime_config.redis_ssl,
         decode_responses=True,
     )
     try:
@@ -416,6 +419,9 @@ async def _save_task_source_metadata(
         host=runtime_config.redis_host,
         port=runtime_config.redis_port,
         password=runtime_config.redis_password,
+        username=runtime_config.redis_username,
+        ssl=runtime_config.redis_ssl,
+        ssl_check_hostname=runtime_config.redis_ssl,
         decode_responses=True,
     )
     try:
@@ -1384,6 +1390,9 @@ async def get_task_progress_sse(task_id: str, request: Request):
             host=runtime_config.redis_host,
             port=runtime_config.redis_port,
             password=runtime_config.redis_password,
+            username=runtime_config.redis_username,
+            ssl=runtime_config.redis_ssl,
+            ssl_check_hostname=runtime_config.redis_ssl,
             decode_responses=True,
         )
 
@@ -2174,6 +2183,9 @@ async def cancel_task(
             host=runtime_config.redis_host,
             port=runtime_config.redis_port,
             password=runtime_config.redis_password,
+            username=runtime_config.redis_username,
+            ssl=runtime_config.redis_ssl,
+            ssl_check_hostname=runtime_config.redis_ssl,
             decode_responses=True,
         )
         try:
@@ -2365,6 +2377,9 @@ async def _run_task_again(task_id: str, request: Optional[Request], db: AsyncSes
                         host=runtime_config.redis_host,
                         port=runtime_config.redis_port,
                         password=runtime_config.redis_password,
+                        username=runtime_config.redis_username,
+                        ssl=runtime_config.redis_ssl,
+                        ssl_check_hostname=runtime_config.redis_ssl,
                         decode_responses=True,
                     )
                     try:
@@ -2447,6 +2462,9 @@ async def list_dead_letter_tasks(request: Request, db: AsyncSession = Depends(ge
         host=runtime_config.redis_host,
         port=runtime_config.redis_port,
         password=runtime_config.redis_password,
+        username=runtime_config.redis_username,
+        ssl=runtime_config.redis_ssl,
+        ssl_check_hostname=runtime_config.redis_ssl,
         decode_responses=True,
     )
     try:

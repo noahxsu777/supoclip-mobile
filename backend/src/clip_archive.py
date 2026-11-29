@@ -290,7 +290,7 @@ def _redis_client():
     config = get_config()
     return redis.Redis(
         host=config.redis_host, port=config.redis_port,
-        password=config.redis_password, decode_responses=True,
+        password=config.redis_password, username=config.redis_username, ssl=config.redis_ssl, ssl_check_hostname=config.redis_ssl, decode_responses=True,
     )
 
 

@@ -198,6 +198,8 @@ class Config:
         self.redis_host = os.getenv("REDIS_HOST", "localhost")
         self.redis_port = int(os.getenv("REDIS_PORT", "6379"))
         self.redis_password = self._get_optional_env("REDIS_PASSWORD")
+        self.redis_username = self._get_optional_env("REDIS_USERNAME")
+        self.redis_ssl = self._get_bool_env("REDIS_SSL", False)
         # arq's own defaults (1s, no retry while running) crash a worker when a
         # loaded host is slow to open a connection; see workers/redis_settings.py.
         self.redis_connect_timeout_seconds = max(

@@ -87,6 +87,9 @@ def arq_redis_settings(
         host=config.redis_host,
         port=config.redis_port,
         password=config.redis_password,
+        username=config.redis_username,
+        ssl=config.redis_ssl,
+        ssl_check_hostname=config.redis_ssl,
         database=0,
         conn_timeout=conn_timeout,
         # Startup: create_pool pings this many times, conn_retry_delay apart.

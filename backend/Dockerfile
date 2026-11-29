@@ -31,7 +31,7 @@ RUN pip install uv
 WORKDIR /app
 
 # Copy pyproject.toml and uv.lock for dependency installation
-COPY pyproject.toml uv.lock* ./
+COPY pyproject.toml uv.lock* README.md ./
 
 # New self-hosted setups can select CPU wheels without changing legacy builds.
 ARG BACKEND_CPU_ONLY=false

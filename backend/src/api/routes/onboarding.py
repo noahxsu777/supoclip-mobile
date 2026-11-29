@@ -108,7 +108,7 @@ async def complete(request: Request, db: AsyncSession = Depends(get_db)):
 async def _count_link_check(user_id: str) -> int:
     config = get_config()
     client = redis.Redis(
-        host=config.redis_host, port=config.redis_port, password=config.redis_password, decode_responses=True
+        host=config.redis_host, port=config.redis_port, password=config.redis_password, username=config.redis_username, ssl=config.redis_ssl, ssl_check_hostname=config.redis_ssl, decode_responses=True
     )
     try:
         key = f"onboarding:link-checks:{user_id}"

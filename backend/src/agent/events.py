@@ -117,7 +117,7 @@ async def listen(
 
     config = get_config()
     client = redis.Redis(
-        host=config.redis_host, port=config.redis_port, password=config.redis_password, decode_responses=True
+        host=config.redis_host, port=config.redis_port, password=config.redis_password, username=config.redis_username, ssl=config.redis_ssl, ssl_check_hostname=config.redis_ssl, decode_responses=True
     )
     key = stream_key(conversation_id)
     cursor = after or "0-0"

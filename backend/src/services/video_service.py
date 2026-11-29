@@ -307,6 +307,9 @@ def _beats_redis():
         config = get_config()
         return redis_asyncio.Redis(
             host=config.redis_host, port=config.redis_port, password=config.redis_password,
+            username=config.redis_username,
+            ssl=config.redis_ssl,
+            ssl_check_hostname=config.redis_ssl,
             socket_connect_timeout=2, socket_timeout=5,
         )
     except Exception as exc:  # noqa: BLE001

@@ -56,7 +56,7 @@ def _sync_redis():
     from .config import get_config
     c = get_config()
     return redis.Redis(host=c.redis_host, port=c.redis_port,
-                       password=c.redis_password, socket_connect_timeout=1,
+                       password=c.redis_password, username=c.redis_username, ssl=c.redis_ssl, ssl_check_hostname=c.redis_ssl, socket_connect_timeout=1,
                        socket_timeout=1)
 
 

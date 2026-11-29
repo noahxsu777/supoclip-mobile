@@ -35,5 +35,5 @@ logs/
 .gitignore
 
 # Documentation
-README.md
 *.md
+!README.md

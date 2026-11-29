@@ -43,6 +43,9 @@ async def get_oauth_redis() -> AsyncIterator[Any]:
         host=config.redis_host,
         port=config.redis_port,
         password=config.redis_password,
+        username=config.redis_username,
+        ssl=config.redis_ssl,
+        ssl_check_hostname=config.redis_ssl,
         decode_responses=True,
     )
     try:

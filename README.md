@@ -8,7 +8,7 @@ Based on SupoClip. [Original repository](https://github.com/FujiwaraChoki/supocl
 
 Import the repository as a Next.js project, select `frontend` as its Root Directory, and enable **Include source files outside of the Root Directory** so the build can read the root changelog. Choose Node.js 22 or 24. Keep the install and build commands from `frontend/vercel.json`. The deployment opens the SupoClip home page. Its clip creation button becomes active when the processing server is configured.
 
-For a working clip generator, run the upstream backend and worker with [Docker Compose](#quick-start), PostgreSQL, and Redis on a server. Keep the service on HTTPS if you expose it to Vercel. Point the frontend and backend at the same PostgreSQL database and apply the repository migrations. Set the backend to `SELF_HOST=true` along with a transcription provider and a compatible `LLM`, as described in [configuration](docs/configuration.md).
+For a working clip generator, deploy the [on-demand Modal API and worker](docs/modal-worker.md) or run the upstream backend and worker with [Docker Compose](#quick-start), PostgreSQL, and Redis on a server. Keep the service on HTTPS if you expose it to Vercel. Point the frontend and backend at the same PostgreSQL database and apply the repository migrations. Set the backend to `SELF_HOST=true` along with a transcription provider and a compatible `LLM`, as described in [configuration](docs/configuration.md).
 
 | Vercel variable | Value |
 | --- | --- |

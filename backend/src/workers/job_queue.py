@@ -2,6 +2,7 @@
 Job queue setup using arq (async Redis queue).
 """
 
+from collections.abc import Awaitable, Callable
 import logging
 from typing import Optional
 from arq import create_pool
@@ -37,6 +38,7 @@ class JobQueue:
     # Set by the API before its pool exists: a request fails within seconds
     # while Redis is down instead of waiting out the workers' reconnects.
     serving_requests: bool = False
+    on_enqueue: Callable[[ArqRedis, str], Awaitable[None]] | None = None
 
     @classmethod
     async def get_pool(cls) -> ArqRedis:
@@ -102,6 +104,12 @@ class JobQueue:
             raise RuntimeError("Failed to enqueue job: missing job ID")
 
         logger.info(f"Enqueued job {job_id}: {function_name} on queue {queue_name}")
+        if cls.on_enqueue is not None:
+            try:
+                await cls.on_enqueue(pool, queue_name)
+            except Exception as exc:
+                # The job is already durable. The periodic dispatcher will recover it.
+                logger.warning("Could not notify the queue worker (%s)", type(exc).__name__)
         return str(job_id)
 
     @classmethod
