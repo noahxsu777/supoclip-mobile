@@ -1,6 +1,8 @@
 """Video utils helpers for the video pipeline."""
 
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from .clip_source_map import save_clip_broll, save_clip_caption_settings, save_clip_vertical_layout
 from .media.common import (
@@ -265,6 +267,10 @@ class VideoProcessor:
         return settings.get(target_quality, settings["high"])
 
 
+if TYPE_CHECKING:
+    from .media.source_captions import SourceCaptions
+
+
 def create_optimized_clip(
     video_path: Path,
     start_time: float,
@@ -436,25 +442,35 @@ def create_optimized_clip(
             vertical_plan = None
             caption_y = None
             plan_report: Dict[str, Any] = {}
-            if reframe_format == "vertical":
-                if get_config().speaker_framing:
-                    try:
-                        speaker_turns, speaker_words = build_clip_speaker_turns(
-                            video_path, effective_keep_ranges, **offsets_kwargs
-                        )
-                    except Exception as exc:
-                        logger.warning("Speaker turn extraction failed: %s", exc)
-                try:
-                    video_filter, mode, caption_y = build_vertical_filter_plan(
-                        source_clip_path, src_w, src_h, speaker_turns, speaker_words,
-                        report=plan_report,
-                        # FX path: never Ken Burns; fx-core draws an editable push instead (one zoom source).
-                        **({"allow_kenburns": False} if fx else {}),
+            # Both read the same intermediate. Caption masking, which can
+            # rewrite it, waits for layout and detection to finish.
+            with ThreadPoolExecutor(max_workers=1) as planning_pool:
+                caption_scan = (
+                    planning_pool.submit(
+                        _find_source_captions, video_path, source_clip_path, effective_keep_ranges, output_offsets
                     )
-                    vertical_plan = (video_filter, mode)
-                except Exception as exc:
-                    logger.warning("Vertical layout planning failed: %s", exc)
-                    caption_y = None
+                    if add_subtitles and reframe_format == "vertical"
+                    else None
+                )
+                if reframe_format == "vertical":
+                    if get_config().speaker_framing:
+                        try:
+                            speaker_turns, speaker_words = build_clip_speaker_turns(
+                                video_path, effective_keep_ranges, **offsets_kwargs
+                            )
+                        except Exception as exc:
+                            logger.warning("Speaker turn extraction failed: %s", exc)
+                    try:
+                        video_filter, mode, caption_y = build_vertical_filter_plan(
+                            source_clip_path, src_w, src_h, speaker_turns, speaker_words,
+                            report=plan_report,
+                            # FX path: never Ken Burns; fx-core draws an editable push instead (one zoom source).
+                            **({"allow_kenburns": False} if fx else {}),
+                        )
+                        vertical_plan = (video_filter, mode)
+                    except Exception as exc:
+                        logger.warning("Vertical layout planning failed: %s", exc)
+                        caption_y = None
             if layout_report is not None and caption_y is not None:
                 layout_report["caption_y"] = caption_y
             if layout_report is not None and vertical_plan is not None:
@@ -486,6 +502,7 @@ def create_optimized_clip(
                         video_path, source_clip_path, effective_keep_ranges, output_offsets, reframe_format,
                         (src_w, src_h), plan_report, vertical_plan,
                         keep_ours=(caption_override or {}).get("words") is not None,
+                        **({"caption_scan": caption_scan} if caption_scan is not None else {}),
                     )
                 except Exception as exc:
                     logger.warning("Burned-in caption detection failed: %s", exc)
@@ -827,6 +844,20 @@ def _av_mismatch(path: Path) -> bool:
 FX_PANEL_LAYOUTS = frozenset({"reaction", "stack", "overlap", "gaming"})
 
 
+def _find_source_captions(
+    video_path: Path,
+    source_clip_path: Path,
+    keep_ranges: List[Tuple[float, float]],
+    output_offsets: Optional[List[float]],
+) -> Optional["SourceCaptions"]:
+    from .media.source_captions import analyze_source_captions
+
+    transcript_data = load_cached_transcript_data(video_path)
+    offsets_kwargs = {"output_offsets": output_offsets} if output_offsets is not None else {}
+    clip_words = get_words_for_keep_ranges(transcript_data, keep_ranges, **offsets_kwargs) if transcript_data else []
+    return analyze_source_captions(source_clip_path, clip_words)
+
+
 def _resolve_source_captions(
     video_path: Path,
     source_clip_path: Path,
@@ -837,6 +868,7 @@ def _resolve_source_captions(
     plan_report: Dict[str, Any],
     vertical_plan: Optional[Tuple[str, str]],
     keep_ours: bool = False,
+    caption_scan: Optional[Future[Optional["SourceCaptions"]]] = None,
 ) -> Tuple[Optional[Tuple[float, float]], str]:
     """Deal with text the source burns in: (band our captions must avoid, action taken).
 
@@ -847,7 +879,6 @@ def _resolve_source_captions(
     """
     from .media.reframing import caption_probe_plan
     from .media.source_captions import (
-        analyze_source_captions,
         band_in_output,
         cropped_intervals,
         cut_intervals,
@@ -856,10 +887,11 @@ def _resolve_source_captions(
         plan_caption_action,
     )
 
-    transcript_data = load_cached_transcript_data(video_path)
-    offsets_kwargs = {"output_offsets": output_offsets} if output_offsets is not None else {}
-    clip_words = get_words_for_keep_ranges(transcript_data, keep_ranges, **offsets_kwargs) if transcript_data else []
-    found = analyze_source_captions(source_clip_path, clip_words)
+    found = (
+        caption_scan.result()
+        if caption_scan is not None
+        else _find_source_captions(video_path, source_clip_path, keep_ranges, output_offsets)
+    )
     if found is None:
         return None, "none"
     src_w, src_h = source_size
