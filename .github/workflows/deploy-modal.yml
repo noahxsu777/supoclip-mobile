@@ -23,7 +23,7 @@ jobs:
         run: python -m pip install modal==1.6.4
       - name: Deploy the API and workers
         env:
-          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_ID: ${{ secrets.SUPOCLIP_MODAL_TOKEN_ID || secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
         run: |
           if [ -z "$MODAL_TOKEN_ID" ] || [ -z "$MODAL_TOKEN_SECRET" ]; then
