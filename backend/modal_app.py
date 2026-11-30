@@ -22,7 +22,7 @@ image = modal.Image.from_dockerfile(
     context_dir=BACKEND,
     build_args={
         "BACKEND_CPU_ONLY": "true",
-        "EDGE_LISTEN_MODEL": "",
+        "EDGE_LISTEN_MODEL": "none",
         "TRANSCRIPTION_WHISPER_MODEL": "base",
     },
 ).env({

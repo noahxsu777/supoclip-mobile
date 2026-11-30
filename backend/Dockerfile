@@ -48,13 +48,13 @@ RUN uv venv .venv && \
 # wrong there (src/media/edge_listen.py). CLIP_EDGE_LISTEN=auto uses it only when the file is already on disk,
 # so a render never waits on a download. About 460 MB; build with --build-arg EDGE_LISTEN_MODEL= to leave it out.
 ARG EDGE_LISTEN_MODEL=small
-RUN if [ -n "$EDGE_LISTEN_MODEL" ]; then \
+RUN if [ -n "$EDGE_LISTEN_MODEL" ] && [ "$EDGE_LISTEN_MODEL" != "none" ]; then \
       .venv/bin/python -c "import os, whisper; whisper._download(whisper._MODELS['$EDGE_LISTEN_MODEL'], os.path.join(os.path.expanduser('~'), '.cache', 'whisper'), False)"; \
     fi
 
 # Optionally put the local transcription model in the worker image so a new
 # container can transcribe immediately, with no external weight download.
-ARG TRANSCRIPTION_WHISPER_MODEL=
+ARG TRANSCRIPTION_WHISPER_MODEL
 RUN if [ -n "$TRANSCRIPTION_WHISPER_MODEL" ]; then \
       .venv/bin/python -c 'import os, whisper; whisper._download(whisper._MODELS[os.environ["TRANSCRIPTION_WHISPER_MODEL"]], os.path.join(os.path.expanduser("~"), ".cache", "whisper"), False)'; \
     fi
