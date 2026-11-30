@@ -13,6 +13,8 @@ The Next.js frontend remains on Vercel. Modal hosts the FastAPI service, a job w
 
 Create the `supoclip-processing` secret in the Modal dashboard with those settings, a strong `BACKEND_AUTH_SECRET`, and `CORS_ORIGINS` set to the HTTPS Vercel origin. Use Modal CLI 1.6.4 or newer with your authenticated workspace:
 
+Create a separate `supoclip-ai-gateway` secret for the text model. For Vercel AI Gateway, set `LLM=ollama:google/gemini-2.5-flash-lite`, `OLLAMA_BASE_URL=https://ai-gateway.vercel.sh/v1`, and `OLLAMA_API_KEY` to the budgeted gateway key. These settings reuse the backend's OpenAI-compatible client. The gateway receives the transcript for clip selection, while video and audio stay in the processing pipeline. For a different provider, put its existing SupoClip model variables in the same Modal secret.
+
 ```bash
 modal run backend/modal_app.py::initialize_database
 modal deploy backend/modal_app.py

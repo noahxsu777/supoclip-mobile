@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 app = modal.App("supoclip-processing")
 secrets = [modal.Secret.from_name("supoclip-processing")]
+runtime_secrets = [*secrets, modal.Secret.from_name("supoclip-ai-gateway")]
 image = modal.Image.from_dockerfile(
     BACKEND / "Dockerfile",
     context_dir=BACKEND,
@@ -103,7 +104,7 @@ async def _run_queue(queue: str) -> bool:
 
 
 @app.function(
-    image=image, secrets=secrets, cpu=2, memory=4096, timeout=11200,
+    image=image, secrets=runtime_secrets, cpu=2, memory=4096, timeout=11200,
     min_containers=0, max_containers=2, scaledown_window=15,
 )
 async def _drain(queue: str, token: str):
@@ -191,7 +192,7 @@ async def initialize_database():
         await close_db()
 
 
-@app.function(image=image, secrets=secrets, cpu=0.25, memory=1024, min_containers=0, scaledown_window=20)
+@app.function(image=image, secrets=runtime_secrets, cpu=0.25, memory=1024, min_containers=0, scaledown_window=20)
 @modal.concurrent(max_inputs=16)
 @modal.asgi_app()
 def api():
