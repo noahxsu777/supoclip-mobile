@@ -30,4 +30,5 @@ jobs:
             echo "::error::Add the Modal deployment token to the repository's Actions secrets."
             exit 1
           fi
+          modal run backend/modal_app.py::initialize_database
           modal deploy backend/modal_app.py

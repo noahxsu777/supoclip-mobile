@@ -37,6 +37,9 @@ image = modal.Image.from_dockerfile(
     "FFMPEG_ENCODE_THREADS": "2",
     "OMP_NUM_THREADS": "2",
 })
+bootstrap_image = image.add_local_file(
+    BACKEND.parent / "init.sql", remote_path="/app/init.sql", copy=True,
+)
 dispatch_image = modal.Image.debian_slim(python_version="3.11").pip_install("redis==5.3.1")
 
 
@@ -165,6 +168,27 @@ async def reconcile():
     ) as redis:
         for queue in (VIDEO_QUEUE, AI_QUEUE):
             await _wake(redis, queue)
+
+
+@app.function(image=bootstrap_image, secrets=secrets, cpu=0.25, memory=512, timeout=120)
+async def initialize_database():
+    """Install the base schema once before the service takes requests."""
+    from sqlalchemy import text
+    from src.database import close_db, get_engine, init_db
+    from src.sql_statements import split_sql_statements
+
+    try:
+        async with get_engine().begin() as connection:
+            # Serialize fresh installs and retry safely after a lost response.
+            await connection.execute(text("SELECT pg_advisory_xact_lock(723106418)"))
+            installed = await connection.scalar(text("SELECT to_regclass('public.users')"))
+            if not installed:
+                schema = Path("/app/init.sql").read_text()
+                for statement in split_sql_statements(schema):
+                    await connection.exec_driver_sql(statement)
+        await init_db()
+    finally:
+        await close_db()
 
 
 @app.function(image=image, secrets=secrets, cpu=0.25, memory=1024, min_containers=0, scaledown_window=20)

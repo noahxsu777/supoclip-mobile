@@ -4,7 +4,7 @@ The Next.js frontend remains on Vercel. Modal hosts the FastAPI service, a job w
 
 ## External services
 
-- A dedicated PostgreSQL database with direct or session-mode connections. Initialize a new database with the root `init.sql`. The API applies its SQL updates on startup. Use the same database in Vercel and Modal. A Modal connection uses `postgresql+asyncpg://` and can use `?ssl=require`. A Vercel Prisma connection uses `postgresql://` and can use `?sslmode=require&connection_limit=3`. Use the provider's verified TLS settings in production.
+- A dedicated PostgreSQL database with direct or session-mode connections. The deployment workflow initializes a new database with the root `init.sql` and then applies the API migrations. Use the same database in Vercel and Modal. A Modal connection uses `postgresql+asyncpg://` and can use `?ssl=require`. A Vercel Prisma connection uses `postgresql://` and can use `?sslmode=require&connection_limit=3`. Use the provider's verified TLS settings in production.
 - A dedicated Redis instance accessible via the Redis TCP protocol. Supply `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL=true` for TLS, and `REDIS_USERNAME` if the provider requires it.
 - A private S3-compatible bucket. Use `MEDIA_STORAGE=s3` with the bucket's `MEDIA_S3_*` settings and CORS for your exact Vercel origin as described in [Media storage](media-storage.md). The browser uses signed uploads directly to the bucket. The API and the worker each have temporary disk space.
 - A transcription provider and an LLM for clip selection. The image bundles Whisper base for CPU transcription. To use hosted transcription, set `TRANSCRIPTION_PROVIDER=assemblyai` and supply an AssemblyAI key. For Gemini, set `LLM` to a model your Google API key can access and add `GOOGLE_API_KEY`. Keep API keys and database credentials out of the repository.
@@ -14,6 +14,7 @@ The Next.js frontend remains on Vercel. Modal hosts the FastAPI service, a job w
 Create the `supoclip-processing` secret in the Modal dashboard with those settings, a strong `BACKEND_AUTH_SECRET`, and `CORS_ORIGINS` set to the HTTPS Vercel origin. Use Modal CLI 1.6.4 or newer with your authenticated workspace:
 
 ```bash
+modal run backend/modal_app.py::initialize_database
 modal deploy backend/modal_app.py
 ```
 
