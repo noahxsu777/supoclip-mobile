@@ -20,13 +20,20 @@ secrets = [modal.Secret.from_name("supoclip-processing")]
 image = modal.Image.from_dockerfile(
     BACKEND / "Dockerfile",
     context_dir=BACKEND,
-    build_args={"BACKEND_CPU_ONLY": "true", "EDGE_LISTEN_MODEL": ""},
+    build_args={
+        "BACKEND_CPU_ONLY": "true",
+        "EDGE_LISTEN_MODEL": "",
+        "TRANSCRIPTION_WHISPER_MODEL": "base",
+    },
 ).env({
     "PYTHONPATH": "/app:/app/.venv/lib/python3.11/site-packages",
     "TEMP_DIR": "/app/uploads",
     "SELF_HOST": "true",
     "ALLOW_UNSIGNED_BACKEND_AUTH": "false",
     "CLIP_RENDER_CONCURRENCY": "1",
+    "CLIP_OUTPUT_MAX_SHORT_SIDE": "720",
+    "TRANSCRIPTION_PROVIDER": "whisper",
+    "WHISPER_MODEL": "base",
     "FFMPEG_ENCODE_THREADS": "2",
     "OMP_NUM_THREADS": "2",
 })

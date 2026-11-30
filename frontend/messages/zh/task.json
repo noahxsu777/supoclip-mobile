@@ -1,4 +1,8 @@
 {
+  "liveClips": {
+    "heading": "实时生成的片段",
+    "ready": "{count, plural, =0 {第一个片段将在这里显示。} other {# 个片段已就绪}}"
+  },
   "errors": {
     "action": "无法完成此操作。请再试一次。",
     "load": "无法加载任务",

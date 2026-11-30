@@ -359,7 +359,7 @@ export default function TaskPage() {
   const [sortBy, setSortBy] = useState<"score" | "timeline">("score");
   // The first load picks the workflow's default order; after that the user's choice stays.
   const sortChosen = useRef(false);
-  const [focusIndex, setFocusIndex] = useState<number | null>(null);
+  const [focusedClipId, setFocusedClipId] = useState<string | null>(null);
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
 
   const taskApiUrl = "/api/tasks";
@@ -878,10 +878,11 @@ export default function TaskPage() {
   const sortable = !isSeries && !SINGLE_OUTPUT.has(workflow);
   const sortedClips = isSeries
     ? orderedParts(clips)
-    : sortable && sortBy === "score"
+    : sortable && !isActive && sortBy === "score"
       ? [...clips].sort((a, b) => (b.virality_score ?? 0) - (a.virality_score ?? 0) || a.clip_order - b.clip_order)
       : clips;
-  const focusedClip = focusIndex !== null ? sortedClips[focusIndex] : null;
+  const focusIndex = sortedClips.findIndex((clip) => clip.id === focusedClipId);
+  const focusedClip = sortedClips[focusIndex] ?? null;
   const bestScore = SCORED.has(workflow) ? clips.reduce((best, clip) => Math.max(best, clip.virality_score || 0), 0) : 0;
   const totalSeconds = clips.reduce((sum, clip) => sum + (clip.duration || 0), 0);
   const partTotal = isSeries ? seriesPartTotal(plan, clips) : undefined;
@@ -893,6 +894,9 @@ export default function TaskPage() {
   const expectedTotal = task
     ? (isSeries && plan?.parts?.length) || expectedOutputs(workflow, task.source_duration_seconds, task.workflow_options?.part_count)
     : 0;
+  const processingTotal = preview && !preview.unlocked_at
+    ? 1
+    : Math.max(clips.length, clipProgressFromMessage(progressMessage)?.total ?? expectedTotal);
   const workflowBadge = workflow === "highlights" ? null
     : workflow === "series"
       ? (partTotal || task?.workflow_options?.part_count
@@ -949,7 +953,7 @@ export default function TaskPage() {
   ) : null;
 
   const focusedRendering = focusedClip ? renderingClip(focusedClip) : false;
-  const renderTile = (clip: Clip, index: number) => renderingClip(clip) ? (
+  const renderTile = (clip: Clip) => renderingClip(clip) ? (
     <div key={clip.id} className="relative" aria-busy="true">
       <ClipTile
         clip={clip}
@@ -957,7 +961,7 @@ export default function TaskPage() {
         busy
         best={bestScore > 0 && clip.virality_score === bestScore}
         partTotal={partTotal}
-        onOpen={() => setFocusIndex(index)}
+        onOpen={() => setFocusedClipId(clip.id)}
         onDownload={() => handleDownloadClip(clip)}
         editable={false}
       />
@@ -975,7 +979,7 @@ export default function TaskPage() {
       busy={pendingAction === clip.id}
       best={bestScore > 0 && clip.virality_score === bestScore}
       partTotal={partTotal}
-      onOpen={() => setFocusIndex(index)}
+      onOpen={() => setFocusedClipId(clip.id)}
       onDownload={() => handleDownloadClip(clip)}
       onDelete={readOnly ? undefined : () => setDeletingClipId(clip.id)}
       editable={task?.status === "completed" && !readOnly && !lockedPreview}
@@ -1163,12 +1167,20 @@ export default function TaskPage() {
           <div className="space-y-8">
             <ProcessingPanel status={task.status} progress={progress} message={progressMessage} workflow={workflow}
               phaseSince={Date.parse(task.updated_at)} sourceSeconds={task.source_duration_seconds}
-              upload={videoSourceKind(task.source_type) === "upload"} outputs={preview && !preview.unlocked_at ? 1 : Math.max(clips.length, expectedTotal)} />
-            <ProcessingSlots status={task.status} progress={progress} message={progressMessage}
-              className={SINGLE_OUTPUT.has(workflow) ? "mx-auto max-w-[16rem] grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1" : undefined}
-              total={preview && !preview.unlocked_at ? 1 : clipProgressFromMessage(progressMessage)?.total ?? Math.max(clips.length, expectedTotal)}>
-              {sortedClips.map(renderTile)}
-            </ProcessingSlots>
+              upload={videoSourceKind(task.source_type) === "upload"} outputs={processingTotal} />
+            <section aria-labelledby="live-clips-heading" className="space-y-3">
+              <h2 id="live-clips-heading" className="text-base font-semibold">
+                {t("liveClips.heading")}
+              </h2>
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("liveClips.ready", { count: clips.length })}
+              </p>
+              <ProcessingSlots status={task.status} progress={progress} message={progressMessage}
+                className={SINGLE_OUTPUT.has(workflow) ? "mx-auto max-w-[16rem] grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1" : undefined}
+                total={processingTotal}>
+                {sortedClips.map(renderTile)}
+              </ProcessingSlots>
+            </section>
           </div>
         ) : !task ? (
           <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
@@ -1207,7 +1219,7 @@ export default function TaskPage() {
             busyId={pendingAction}
             downloadingAll={isDownloadingAll}
             toolbar={formatSelect}
-            onOpen={(clip) => setFocusIndex(sortedClips.findIndex((item) => item.id === clip.id))}
+            onOpen={(clip) => setFocusedClipId(clip.id)}
             onDownload={handleDownloadClip}
             onDownloadAll={() => void handleDownloadAll()}
             onResume={readOnly ? undefined : handleResume}
@@ -1283,14 +1295,18 @@ export default function TaskPage() {
       <ClipFocus
         clip={focusedClip}
         taskId={task?.id ?? String(params.id)}
-        index={focusIndex ?? 0}
+        index={Math.max(0, focusIndex)}
         total={sortedClips.length}
         busy={focusedClip ? pendingAction === focusedClip.id || focusedRendering : false}
         editable={task?.status === "completed" && !readOnly && !focusedRendering && !lockedPreview}
-        onNavigate={(delta) => setFocusIndex((i) => (i === null ? i : (i + delta + sortedClips.length) % sortedClips.length))}
-        onClose={() => setFocusIndex(null)}
+        onNavigate={(delta) => {
+          if (!focusedClip) return;
+          const index = (focusIndex + delta + sortedClips.length) % sortedClips.length;
+          setFocusedClipId(sortedClips[index].id);
+        }}
+        onClose={() => setFocusedClipId(null)}
         onDownload={() => focusedClip && handleDownloadClip(focusedClip)}
-        onDelete={readOnly || focusedRendering ? undefined : () => { if (focusedClip) { setDeletingClipId(focusedClip.id); setFocusIndex(null); } }}
+        onDelete={readOnly || focusedRendering ? undefined : () => { if (focusedClip) { setDeletingClipId(focusedClip.id); setFocusedClipId(null); } }}
         hookTypeLabel={getHookTypeLabel}
         actions={focusedClip ? publishButton(focusedClip) : null}
       >

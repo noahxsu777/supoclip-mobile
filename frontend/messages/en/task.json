@@ -1,4 +1,8 @@
 {
+  "liveClips": {
+    "heading": "Clips as they’re ready",
+    "ready": "{count, plural, =0 {The first clip will appear here.} one {# clip ready} other {# clips ready}}"
+  },
   "errors": {
     "action": "Could not complete the action. Please try again.",
     "load": "Failed to load task",

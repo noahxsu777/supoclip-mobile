@@ -595,6 +595,7 @@ class TaskService(ClipEditingMixin):
                     )
             started_at = datetime.utcnow()
             stage_timings: Dict[str, float] = {}
+            processing_start = perf_counter()
             billing = (
                 await BillingService(self.db, self.config).get_usage_summary(
                     user_id,
@@ -606,6 +607,10 @@ class TaskService(ClipEditingMixin):
             # Reduced-resolution plans download at their output quality and get
             # a final downscale; 1080p plans keep the renderer's output.
             download_quality, output_short_side = reduced_media_limits(billing)
+            if self.config.clip_output_max_short_side:
+                limit = self.config.clip_output_max_short_side
+                output_short_side = min(output_short_side or limit, limit)
+                download_quality = str(output_short_side)
             source_range = SourceRange.from_metadata(
                 await self.task_repo.load_source_metadata(self.db, task_id)
             )
@@ -1072,7 +1077,12 @@ class TaskService(ClipEditingMixin):
                     if preview:
                         clip_previews.append((clip_info.get("virality_score") or 0, i, preview))
 
-                    # Notify frontend via SSE
+                    if "first_clip_ready_seconds" not in stage_timings:
+                        stage_timings["first_clip_ready_seconds"] = round(
+                            perf_counter() - processing_start, 3
+                        )
+
+                    # Notify the browser only after its file and record are available.
                     if clip_ready_callback:
                         async with session_lock:
                             clip_record = await self.clip_repo.get_clip_by_id(

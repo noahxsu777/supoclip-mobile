@@ -1,4 +1,8 @@
 {
+  "liveClips": {
+    "heading": "Clips in Echtzeit",
+    "ready": "{count, plural, =0 {Der erste Clip erscheint hier.} one {# Clip fertig} other {# Clips fertig}}"
+  },
   "errors": {
     "action": "Die Aktion konnte nicht abgeschlossen werden. Versuch es noch einmal.",
     "load": "Aufgabe konnte nicht geladen werden",

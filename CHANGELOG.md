@@ -4,6 +4,10 @@ What changed in SupoClip for people using the product. Newest dates are first.
 
 Add a line here when a pull request changes something a user can see. Use **New**, **Improved**, **Fixed**, or **Under the hood**, describe the change in plain language, and link the pull request. Skip internal-only work, or fold it into one **Under the hood** line. Do not include customer names, email addresses, user IDs, or anything else private.
 
+## 2026-11-30
+
+- **Improved:** See and play each clip while the rest of the video is still processing. New clips and final sorting keep the clip you are watching open. The on-demand worker makes 720p clips and ships with its speech model ready to load. ([SupoClip Mobile](https://github.com/noahxsu777/supoclip-mobile))
+
 ## 2026-11-29
 
 - **Fixed:** The mobile deployment opens the SupoClip home page with its original navigation, editor overview, and a clear processing setup status. ([Setup guide](https://github.com/FujiwaraChoki/supoclip/blob/main/docs/configuration.md))

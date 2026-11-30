@@ -240,6 +240,8 @@ class Config:
         self.clip_render_concurrency = min(
             8, max(1, self._get_int_env("CLIP_RENDER_CONCURRENCY", 2))
         )
+        # Self-hosted deployments can cap the render and source download quality.
+        self.clip_output_max_short_side = max(0, self._get_int_env("CLIP_OUTPUT_MAX_SHORT_SIDE", 0))
         self.video_job_defer_seconds = min(
             300, max(5, self._get_int_env("VIDEO_JOB_DEFER_SECONDS", 20))
         )

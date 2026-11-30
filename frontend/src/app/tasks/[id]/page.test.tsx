@@ -139,6 +139,31 @@ afterEach(() => {
 });
 
 describe("task page workflows", () => {
+  it("shows clips as they arrive and keeps the open video through final sorting", async () => {
+    const first = clip(1, { hook_title: "First ready", virality_score: 70 });
+    const second = clip(2, { hook_title: "Second ready", virality_score: 95 });
+    serve(task({ status: "processing" }), []);
+    renderPage();
+
+    expect(await screen.findByText("The first clip will appear here.")).toBeInTheDocument();
+    act(() => progress.onClip?.(first));
+    expect(await screen.findByText("1 clip ready")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Preview First ready" }));
+    expect(await screen.findByRole("dialog", { name: "First ready" })).toBeInTheDocument();
+
+    act(() => {
+      progress.onClip?.(second);
+      progress.onClip?.(first);
+    });
+    expect(screen.getByText("2 clips ready")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "First ready" })).toBeInTheDocument();
+
+    serve(task(), [first, second]);
+    await act(async () => { await progress.refresh?.(); });
+    expect(screen.queryByText("2 clips ready")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "First ready" })).toBeInTheDocument();
+  });
+
   it("shows a series as numbered parts without sorting or a top pick", async () => {
     const parts = [3, 1, 2].map((n) => clip(n, {
       workflow_role: "part",

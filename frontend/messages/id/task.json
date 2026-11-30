@@ -1,4 +1,8 @@
 {
+  "liveClips": {
+    "heading": "Klip secara langsung",
+    "ready": "{count, plural, =0 {Klip pertama akan muncul di sini.} other {# klip siap}}"
+  },
   "errors": {
     "action": "Aksi tidak bisa diselesaikan. Coba lagi, ya.",
     "load": "Gagal memuat tugas",

@@ -52,6 +52,13 @@ RUN if [ -n "$EDGE_LISTEN_MODEL" ]; then \
       .venv/bin/python -c "import os, whisper; whisper._download(whisper._MODELS['$EDGE_LISTEN_MODEL'], os.path.join(os.path.expanduser('~'), '.cache', 'whisper'), False)"; \
     fi
 
+# Optionally put the local transcription model in the worker image so a new
+# container can transcribe immediately, with no external weight download.
+ARG TRANSCRIPTION_WHISPER_MODEL=
+RUN if [ -n "$TRANSCRIPTION_WHISPER_MODEL" ]; then \
+      .venv/bin/python -c 'import os, whisper; whisper._download(whisper._MODELS[os.environ["TRANSCRIPTION_WHISPER_MODEL"]], os.path.join(os.path.expanduser("~"), ".cache", "whisper"), False)'; \
+    fi
+
 # Bake the fx runtime's pinned npm/jsr cache into DENO_DIR before the source (layer cached on the lockfile).
 # At runtime main.ts runs with --cached-only --frozen and never touches the network.
 COPY src/fx_runtime/deno.json src/fx_runtime/deno.lock ./src/fx_runtime/

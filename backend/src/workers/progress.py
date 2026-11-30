@@ -5,6 +5,7 @@ import json
 import logging
 from typing import Optional
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 
 logger = logging.getLogger(__name__)
 
@@ -63,10 +64,14 @@ class ProgressTracker:
             "total_clips": total_clips,
             "clip": clip_data,
         }
-        await self.redis.publish(
-            f"progress:{self.task_id}",
-            json.dumps(data, default=str),
-        )
+        try:
+            await self.redis.publish(
+                f"progress:{self.task_id}",
+                json.dumps(data, default=str),
+            )
+        except RedisError:
+            # The clip is already committed. Polling can recover the update.
+            logger.warning("Could not broadcast a ready clip for task %s", self.task_id, exc_info=True)
 
     async def complete(self, message: str = "Complete!"):
         """Mark task as completed."""

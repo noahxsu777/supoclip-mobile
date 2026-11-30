@@ -1,4 +1,8 @@
 {
+  "liveClips": {
+    "heading": "Clipes em tempo real",
+    "ready": "{count, plural, =0 {O primeiro clipe aparecerá aqui.} one {# clipe pronto} other {# clipes prontos}}"
+  },
   "errors": {
     "action": "Não foi possível concluir a ação. Tente de novo.",
     "load": "Falha ao carregar a tarefa",
